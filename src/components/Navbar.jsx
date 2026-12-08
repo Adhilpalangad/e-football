@@ -4,7 +4,6 @@ import {
   Home,
   Menu,
   Radio,
-  ShieldCheck,
   Table2,
   Trophy,
   Users,
@@ -22,7 +21,6 @@ const NAV_ITEMS = [
   { id: 'players', label: 'Players', icon: Users },
   { id: 'statistics', label: 'Statistics', icon: BarChart3 },
   { id: 'knockout', label: 'Knockout', icon: GitBranch },
-  { id: 'admin', label: 'Admin', icon: ShieldCheck },
 ];
 
 export default function Navbar() {

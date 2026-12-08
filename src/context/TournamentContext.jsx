@@ -24,6 +24,27 @@ import { generateMatchHighlight } from '../utils/highlightGenerator.js';
 
 const TournamentContext = createContext(null);
 const FIRESTORE_DOC_PATH = ['tournaments', 'main'];
+const VALID_PAGES = new Set([
+  'home',
+  'matches',
+  'fixtures',
+  'points-table',
+  'players',
+  'statistics',
+  'knockout',
+  'admin',
+]);
+
+function getPageFromLocation() {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (VALID_PAGES.has(hash)) return hash;
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (VALID_PAGES.has(path)) return path;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('admin')) return 'admin';
+  return 'home';
+}
 
 export function TournamentProvider({ children }) {
   const [state, setState] = useState(() => loadTournamentState());
@@ -38,7 +59,7 @@ export function TournamentProvider({ children }) {
       : 'Firebase environment variables (VITE_FIREBASE_*) are not configured.'
   );
 
-  const [activePage, setActivePage] = useState('home');
+  const [activePage, setActivePage] = useState(() => getPageFromLocation());
   const [selectedPoolFilter, setSelectedPoolFilter] = useState('ALL');
   const [selectedMatchRef, setSelectedMatchRef] = useState(null); // { kind: 'group' | 'knockout', id: string }
   const [selectedPlayerName, setSelectedPlayerName] = useState(null);
@@ -343,20 +364,43 @@ export function TournamentProvider({ children }) {
     return state.matches.find((m) => m.id === selectedMatchRef.id) || null;
   }, [selectedMatchRef, state.matches, resolvedKnockout]);
 
+  // Sync active page with browser URL (/admin, #admin, back/forward)
+  useEffect(() => {
+    const syncFromUrl = () => {
+      setActivePage(getPageFromLocation());
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
+  }, []);
+
+  const updateUrlForPage = (page) => {
+    const targetPath = page === 'home' ? '/' : `/${page}`;
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState({}, '', targetPath);
+    }
+  };
+
   const navigateToPool = (poolId) => {
     setSelectedPoolFilter(poolId);
     setActivePage('points-table');
+    updateUrlForPage('points-table');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navigateToPlayer = (playerName) => {
     setSelectedPlayerName(playerName);
     setActivePage('players');
+    updateUrlForPage('players');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navigate = (page) => {
     setActivePage(page);
+    updateUrlForPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

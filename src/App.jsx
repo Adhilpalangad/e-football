@@ -97,13 +97,6 @@ function AppShell() {
             >
               Knockout
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('admin')}
-              className="hover:text-zinc-950 cursor-pointer"
-            >
-              Admin
-            </button>
           </div>
         </div>
       </footer>
