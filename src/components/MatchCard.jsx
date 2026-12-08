@@ -41,8 +41,13 @@ export default function MatchCard({
           <span className="inline-flex items-center rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
             {isKnockout ? match.round : `Pool ${match.pool}`}
           </span>
+          {!isKnockout && match.leg && (
+            <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+              Leg {match.leg}
+            </span>
+          )}
           <span className="text-[11px] font-medium text-zinc-400 truncate">
-            {isKnockout ? match.label : `Match ${match.matchNumber}`}
+            {isKnockout ? match.label : `#${match.matchNumber}`}
           </span>
         </div>
         <StatusBadge status={match.status} compact />
@@ -70,6 +75,11 @@ export default function MatchCard({
           >
             {playerAName}
           </span>
+          {!isKnockout && (
+            <span className="inline-flex items-center rounded bg-zinc-900 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white">
+              Home
+            </span>
+          )}
         </div>
 
         {/* Center VS or Score */}
@@ -124,6 +134,11 @@ export default function MatchCard({
           >
             {playerBName}
           </span>
+          {!isKnockout && (
+            <span className="inline-flex items-center rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-zinc-600">
+              Away
+            </span>
+          )}
         </div>
       </div>
 

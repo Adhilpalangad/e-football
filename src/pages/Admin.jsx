@@ -222,7 +222,7 @@ export default function Admin() {
             const done = state.matches.filter(
               (m) => m.pool === poolId && m.status === 'Finished'
             ).length;
-            const pct = Math.round((done / 6) * 100);
+            const pct = Math.round((done / 12) * 100);
             return (
               <div
                 key={poolId}
@@ -232,7 +232,7 @@ export default function Admin() {
                   <span className="uppercase tracking-wider text-zinc-900">
                     Pool {poolId} Progress
                   </span>
-                  <span className="font-mono-num text-zinc-600">{done}/6</span>
+                  <span className="font-mono-num text-zinc-600">{done}/12</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100">
                   <div
@@ -437,7 +437,7 @@ function ManageFixturesSection({ matches, onSave, showToast }) {
                   : 'border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-950'
               }`}
             >
-              {id === 'ALL' ? 'All 24' : `Pool ${id}`}
+              {id === 'ALL' ? 'All 48' : `Pool ${id}`}
             </button>
           ))}
         </div>
@@ -463,10 +463,10 @@ function ManageFixturesSection({ matches, onSave, showToast }) {
                           : 'bg-zinc-100 text-zinc-700'
                       }`}
                     >
-                      Pool {m.pool} · #{m.matchNumber}
+                      Pool {m.pool} · Leg {m.leg || 1} · #{m.matchNumber}
                     </span>
                     <span className="text-sm font-bold truncate">
-                      {m.playerA} vs {m.playerB}
+                      {m.playerA} (H) vs {m.playerB} (A)
                     </span>
                   </div>
                   <p
@@ -493,10 +493,11 @@ function ManageFixturesSection({ matches, onSave, showToast }) {
           >
             <div className="border-b border-zinc-100 pb-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                Pool {selectedMatch.pool} · Match #{selectedMatch.matchNumber}
+                Pool {selectedMatch.pool} · Leg {selectedMatch.leg || 1} · Match #
+                {selectedMatch.matchNumber}
               </span>
               <h3 className="mt-1 font-display text-2xl font-extrabold uppercase text-zinc-950">
-                {selectedMatch.playerA} vs {selectedMatch.playerB}
+                {selectedMatch.playerA} (H) vs {selectedMatch.playerB} (A)
               </h3>
             </div>
 
@@ -732,7 +733,7 @@ function EnterResultsSection({ matches, onSubmit, onReset, showToast }) {
           >
             {poolMatches.map((m) => (
               <option key={m.id} value={m.id}>
-                #{m.matchNumber}: {m.playerA} vs {m.playerB}{' '}
+                Leg {m.leg || 1} · #{m.matchNumber}: {m.playerA} (H) vs {m.playerB} (A){' '}
                 {m.status === 'Finished' ? `(${m.scoreA}–${m.scoreB})` : `(${m.status})`}
               </option>
             ))}
@@ -749,6 +750,9 @@ function EnterResultsSection({ matches, onSubmit, onReset, showToast }) {
                 <PlayerAvatar name={match.playerA} size="lg" dark />
                 <span className="font-display text-lg font-bold uppercase">
                   {match.playerA}
+                </span>
+                <span className="rounded bg-white px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-zinc-950">
+                  Home
                 </span>
                 <input
                   type="number"
@@ -768,6 +772,9 @@ function EnterResultsSection({ matches, onSubmit, onReset, showToast }) {
                 <PlayerAvatar name={match.playerB} size="lg" dark />
                 <span className="font-display text-lg font-bold uppercase">
                   {match.playerB}
+                </span>
+                <span className="rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-zinc-300">
+                  Away
                 </span>
                 <input
                   type="number"
@@ -1431,8 +1438,8 @@ function TournamentManagementSection({
             <div className="rounded-xl border border-red-300 bg-red-50 p-4 space-y-3">
               <p className="text-xs font-bold text-red-900">
                 Confirm Full Reset: This will erase all entered scores, schedules,
-                highlights, and knockout results, regenerating 24 blank fixtures with
-                &ldquo;DATE TO BE ANNOUNCED&rdquo;.
+                highlights, and knockout results, regenerating 48 blank Home &amp; Away
+                fixtures with &ldquo;DATE TO BE ANNOUNCED&rdquo;.
               </p>
               <div className="flex items-center gap-2">
                 <button

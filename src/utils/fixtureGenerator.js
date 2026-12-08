@@ -1,10 +1,52 @@
 import { POOLS_CONFIG } from '../data/pools.js';
 
 /**
- * Generates all unique round-robin pairings within each pool.
- * Each 4-player pool produces 6 matches, totaling 24 group-stage fixtures.
- * Dates and times are intentionally left blank ("DATE TO BE ANNOUNCED").
+ * Generates double round-robin (Home & Away) pairings within each pool.
+ * Every player plays each pool opponent twice (once Home, once Away):
+ * 12 matches per 4-player pool (6 Leg 1 + 6 Leg 2), totaling 48 group-stage fixtures.
+ * Dates are intentionally left blank ("DATE TO BE ANNOUNCED").
  */
+function buildEmptyFixture({
+  id,
+  pool,
+  matchNumber,
+  poolMatchNumber,
+  leg,
+  homePlayer,
+  awayPlayer,
+}) {
+  return {
+    id,
+    stage: 'Group Stage',
+    pool,
+    leg,
+    matchNumber,
+    poolMatchNumber,
+    playerA: homePlayer,
+    playerB: awayPlayer,
+    homePlayer,
+    awayPlayer,
+    date: '',
+    time: '',
+    status: 'Upcoming',
+    scoreA: null,
+    scoreB: null,
+    goalscorers: [],
+    cleanSheets: [],
+    notes: '',
+    stats: {
+      possessionA: null,
+      possessionB: null,
+      shotsA: null,
+      shotsB: null,
+      shotsOnTargetA: null,
+      shotsOnTargetB: null,
+    },
+    highlight: '',
+    updatedAt: null,
+  };
+}
+
 export function generateGroupFixtures() {
   const fixtures = [];
   let globalMatchNumber = 1;
@@ -13,43 +55,52 @@ export function generateGroupFixtures() {
     const players = pool.players;
     let poolMatchIndex = 1;
 
+    // Leg 1
+    const leg1Pairs = [];
     for (let i = 0; i < players.length; i++) {
       for (let j = i + 1; j < players.length; j++) {
-        fixtures.push({
+        leg1Pairs.push([players[i], players[j]]);
+      }
+    }
+
+    for (const [homePlayer, awayPlayer] of leg1Pairs) {
+      fixtures.push(
+        buildEmptyFixture({
           id: `${pool.id}-${poolMatchIndex}`,
-          stage: 'Group Stage',
           pool: pool.id,
           matchNumber: globalMatchNumber,
           poolMatchNumber: poolMatchIndex,
-          playerA: players[i],
-          playerB: players[j],
-          date: '',
-          time: '',
-          status: 'Upcoming',
-          scoreA: null,
-          scoreB: null,
-          goalscorers: [],
-          cleanSheets: [],
-          notes: '',
-          stats: {
-            possessionA: null,
-            possessionB: null,
-            shotsA: null,
-            shotsB: null,
-            shotsOnTargetA: null,
-            shotsOnTargetB: null,
-          },
-          highlight: '',
-          updatedAt: null,
-        });
-        poolMatchIndex += 1;
-        globalMatchNumber += 1;
-      }
+          leg: 1,
+          homePlayer,
+          awayPlayer,
+        })
+      );
+      poolMatchIndex += 1;
+      globalMatchNumber += 1;
+    }
+
+    // Leg 2 (Reverse Home & Away)
+    for (const [origHome, origAway] of leg1Pairs) {
+      fixtures.push(
+        buildEmptyFixture({
+          id: `${pool.id}-${poolMatchIndex}`,
+          pool: pool.id,
+          matchNumber: globalMatchNumber,
+          poolMatchNumber: poolMatchIndex,
+          leg: 2,
+          homePlayer: origAway,
+          awayPlayer: origHome,
+        })
+      );
+      poolMatchIndex += 1;
+      globalMatchNumber += 1;
     }
   }
 
   return fixtures;
 }
+
+export { buildEmptyFixture };
 
 /**
  * Generates initial empty knockout bracket slots.

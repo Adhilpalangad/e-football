@@ -18,19 +18,27 @@ const STATUS_FILTERS = [
   { id: 'COMPLETED', label: 'Completed' },
 ];
 
+const LEG_FILTERS = [
+  { id: 'ALL', label: 'All Legs' },
+  { id: 1, label: 'Leg 1' },
+  { id: 2, label: 'Leg 2' },
+];
+
 export default function Fixtures() {
   const { state, openMatchDetails } = useTournament();
   const [poolFilter, setPoolFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [legFilter, setLegFilter] = useState('ALL');
 
   const filteredFixtures = useMemo(() => {
     return state.matches.filter((m) => {
       if (poolFilter !== 'ALL' && m.pool !== poolFilter) return false;
+      if (legFilter !== 'ALL' && m.leg !== legFilter) return false;
       if (statusFilter === 'UPCOMING' && m.status === 'Finished') return false;
       if (statusFilter === 'COMPLETED' && m.status !== 'Finished') return false;
       return true;
     });
-  }, [state.matches, poolFilter, statusFilter]);
+  }, [state.matches, poolFilter, legFilter, statusFilter]);
 
   const groupedByPool = useMemo(() => {
     if (poolFilter !== 'ALL') {
@@ -55,8 +63,8 @@ export default function Fixtures() {
             Group Stage Fixtures
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Complete 24-match round-robin schedule across Pools A, B, C, and D (6 ties per
-            pool).
+            Complete 48-match Home & Away schedule across Pools A, B, C, and D (12 ties
+            per pool — each player meets every opponent once Home and once Away).
           </p>
         </div>
 
@@ -91,25 +99,48 @@ export default function Fixtures() {
           })}
         </div>
 
-        {/* Status Filters */}
-        <div className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white p-1 self-start">
-          {STATUS_FILTERS.map((sf) => {
-            const active = statusFilter === sf.id;
-            return (
-              <button
-                key={sf.id}
-                type="button"
-                onClick={() => setStatusFilter(sf.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-zinc-950 text-white'
-                    : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-              >
-                {sf.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Leg Filters */}
+          <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-white p-1">
+            {LEG_FILTERS.map((lf) => {
+              const active = legFilter === lf.id;
+              return (
+                <button
+                  key={String(lf.id)}
+                  type="button"
+                  onClick={() => setLegFilter(lf.id)}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-zinc-950 text-white'
+                      : 'text-zinc-600 hover:text-zinc-950'
+                  }`}
+                >
+                  {lf.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Status Filters */}
+          <div className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white p-1">
+            {STATUS_FILTERS.map((sf) => {
+              const active = statusFilter === sf.id;
+              return (
+                <button
+                  key={sf.id}
+                  type="button"
+                  onClick={() => setStatusFilter(sf.id)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-zinc-950 text-white'
+                      : 'text-zinc-600 hover:text-zinc-950'
+                  }`}
+                >
+                  {sf.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

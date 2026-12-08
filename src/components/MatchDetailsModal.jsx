@@ -39,7 +39,9 @@ export default function MatchDetailsModal({ match, onClose, onSelectPlayer }) {
               {match.isKnockout ? match.round : `Pool ${match.pool}`}
             </span>
             <span className="text-xs font-medium text-zinc-400">
-              {match.isKnockout ? match.label : `Group Match #${match.matchNumber}`}
+              {match.isKnockout
+                ? match.label
+                : `${match.leg ? `Leg ${match.leg} · ` : ''}Group Match #${match.matchNumber}`}
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -84,6 +86,11 @@ export default function MatchDetailsModal({ match, onClose, onSelectPlayer }) {
                 <span className="font-display text-xl sm:text-2xl font-bold tracking-wide group-hover:underline">
                   {playerAName}
                 </span>
+                {!match.isKnockout && (
+                  <span className="rounded bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-zinc-950">
+                    Home
+                  </span>
+                )}
               </button>
             </div>
 
@@ -145,6 +152,11 @@ export default function MatchDetailsModal({ match, onClose, onSelectPlayer }) {
                 <span className="font-display text-xl sm:text-2xl font-bold tracking-wide group-hover:underline">
                   {playerBName}
                 </span>
+                {!match.isKnockout && (
+                  <span className="rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-zinc-300">
+                    Away
+                  </span>
+                )}
               </button>
             </div>
           </div>

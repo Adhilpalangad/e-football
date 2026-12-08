@@ -114,9 +114,9 @@ export default function Home() {
                 {state.tournamentInfo.title}
               </h1>
               <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
-                16 contenders across 4 pools battling through 24 round-robin fixtures for 8
-                Knockout Stage berths. Official fixtures, live standings, and verified player
-                metrics.
+                16 contenders across 4 pools battling through 48 home-and-away fixtures for
+                8 Knockout Stage berths. Official fixtures, live standings, and verified
+                player metrics.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
@@ -126,7 +126,7 @@ export default function Home() {
                   className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-950 hover:bg-zinc-200 transition-colors cursor-pointer"
                 >
                   <CalendarDays className="h-4 w-4" />
-                  All 24 Fixtures
+                  All 48 Fixtures
                 </button>
                 <button
                   type="button"
@@ -144,12 +144,12 @@ export default function Home() {
               <HeaderStat label="Players" value="16" sub="4 Pools" />
               <HeaderStat
                 label="Group Played"
-                value={`${completedGroupCount}/24`}
-                sub="Round Robin"
+                value={`${completedGroupCount}/48`}
+                sub="Home & Away"
               />
               <HeaderStat
                 label="Scheduled"
-                value={`${scheduledCount}/24`}
+                value={`${scheduledCount}/48`}
                 sub="Dates Set"
               />
               <HeaderStat

@@ -5,7 +5,7 @@ export default function PoolCard({ poolId, rows, matches, onClick }) {
   const completedCount = matches.filter(
     (m) => m.pool === poolId && m.status === 'Finished'
   ).length;
-  const totalCount = 6;
+  const totalCount = 12;
   const progressPct = Math.round((completedCount / totalCount) * 100);
 
   return (
@@ -88,7 +88,7 @@ export default function PoolCard({ poolId, rows, matches, onClick }) {
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Top 2 advance to Quarter Finals
         </span>
-        <span>6 Fixtures</span>
+        <span>12 Fixtures (H/A)</span>
       </div>
     </button>
   );

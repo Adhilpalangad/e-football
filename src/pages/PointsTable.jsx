@@ -76,7 +76,7 @@ export default function PointsTablePage() {
         ))}
       </div>
 
-      {/* When viewing a single pool, also show all 6 of its fixtures */}
+      {/* When viewing a single pool, also show all 12 of its Home & Away fixtures */}
       {selectedPoolFilter !== 'ALL' && (
         <section className="pt-4">
           <div className="mb-4 flex items-center justify-between border-b border-zinc-200 pb-2.5">

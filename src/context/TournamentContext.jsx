@@ -13,6 +13,7 @@ import {
   createInitialTournamentState,
   loadTournamentState,
   saveTournamentState,
+  upgradeTournamentState,
   validateImportedTournamentData,
 } from '../utils/localStorage.js';
 import {
@@ -85,9 +86,17 @@ export function TournamentProvider({ children }) {
           const remote = snap.data();
           const check = validateImportedTournamentData(remote);
           if (check.valid) {
-            stateRef.current = remote;
-            setState(remote);
-            saveTournamentState(remote);
+            const normalized = upgradeTournamentState(remote);
+            stateRef.current = normalized;
+            setState(normalized);
+            saveTournamentState(normalized);
+            if (remote.matches?.length === 24 && normalized.matches?.length === 48) {
+              try {
+                await setDoc(docRef, JSON.parse(JSON.stringify(normalized)));
+              } catch {
+                // ignore background upgrade write failure
+              }
+            }
             setSyncStatus('synced');
             setSyncError('');
           }
@@ -204,7 +213,7 @@ export function TournamentProvider({ children }) {
     }
     if (koStarted) return 'Knockout Stage';
     const completedGroupCount = state.matches.filter((m) => m.status === 'Finished').length;
-    if (completedGroupCount === 24) return 'Knockout Ready';
+    if (completedGroupCount === 48) return 'Knockout Ready';
     return state.tournamentInfo.stage || 'Group Stage';
   }, [resolvedKnockout, state.matches, state.tournamentInfo.stage]);
 
@@ -343,7 +352,7 @@ export function TournamentProvider({ children }) {
   const importTournamentData = (jsonData) => {
     const check = validateImportedTournamentData(jsonData);
     if (!check.valid) return check;
-    commitState(jsonData);
+    commitState(upgradeTournamentState(jsonData));
     return { valid: true };
   };
 

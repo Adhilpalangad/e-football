@@ -90,7 +90,7 @@ export function calculatePoolStandings(poolId, matches) {
     return a.seedOrder - b.seedOrder;
   });
 
-  const poolCompleted = finishedPoolMatches.length === 6;
+  const poolCompleted = finishedPoolMatches.length === 12;
 
   return sorted.map((row, idx) => ({
     ...row,
