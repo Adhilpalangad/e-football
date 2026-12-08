@@ -42,11 +42,21 @@ export default function PlayerAvatar({
     );
   }
 
-  const extensions = ['jpg', 'jpeg', 'png', 'webp'];
-  const src = `/players/${name}.${extensions[extIndex]}`;
+  const lower = name.toLowerCase();
+  const candidates = [
+    `/players/${name}.jpg`,
+    `/players/${name}.jpeg`,
+    `/players/${lower}.jpg`,
+    `/players/${lower}.jpeg`,
+    `/players/${name}.png`,
+    `/players/${lower}.png`,
+    `/players/${name}.webp`,
+    `/players/${lower}.webp`,
+  ];
+  const src = candidates[extIndex];
 
   const handleError = () => {
-    if (extIndex < extensions.length - 1) {
+    if (extIndex < candidates.length - 1) {
       setExtIndex((prev) => prev + 1);
     } else {
       setFailed(true);
