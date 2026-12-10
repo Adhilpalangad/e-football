@@ -7,13 +7,17 @@ import {
   CloudOff,
   Download,
   GitBranch,
+  Image as ImageIcon,
+  Loader2,
   Lock,
   LogOut,
   RefreshCw,
   RotateCcw,
   Settings,
   ShieldAlert,
+  Table2,
   Trash2,
+  Trophy,
   Upload,
 } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext.jsx';
@@ -23,6 +27,12 @@ import {
   getLocalTodayISO,
   getLocalTomorrowISO,
 } from '../utils/dateUtils.js';
+import {
+  downloadFixturesImage,
+  downloadLeadersImage,
+  downloadPointsTableImage,
+  getScheduledGroupMatches,
+} from '../utils/fixtureImageExporter.js';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 
@@ -36,6 +46,8 @@ const ADMIN_TABS = [
 export default function Admin() {
   const {
     state,
+    standings,
+    statistics,
     syncStatus,
     syncError,
     resolvedKnockout,
@@ -54,6 +66,7 @@ export default function Admin() {
   const [pinError, setPinError] = useState('');
   const [activeTab, setActiveTab] = useState('fixtures');
   const [toast, setToast] = useState('');
+  const [exportingType, setExportingType] = useState('');
 
   const showToast = (msg) => {
     setToast(msg);
@@ -244,6 +257,16 @@ export default function Admin() {
             );
           })}
         </div>
+
+        {/* Admin-Only Graphic Exports */}
+        <AdminExportsBar
+          matches={state.matches}
+          standings={standings}
+          statistics={statistics}
+          exportingType={exportingType}
+          setExportingType={setExportingType}
+          showToast={showToast}
+        />
       </section>
 
       {/* Admin Section Tabs */}
@@ -322,6 +345,134 @@ function KpiBox({ label, value, accent = false }) {
       >
         {value}
       </p>
+    </div>
+  );
+}
+
+function AdminExportsBar({
+  matches,
+  standings,
+  statistics,
+  exportingType,
+  setExportingType,
+  showToast,
+}) {
+  const scheduledCount = useMemo(
+    () => getScheduledGroupMatches(matches).length,
+    [matches]
+  );
+
+  const runExport = async (type, fn, successMsg) => {
+    if (exportingType) return;
+    setExportingType(type);
+    try {
+      const res = await fn();
+      if (res?.ok === false && res?.reason === 'no_scheduled') {
+        showToast('No scheduled matches yet — assign dates first');
+      } else {
+        showToast(successMsg);
+      }
+    } finally {
+      setExportingType('');
+    }
+  };
+
+  const items = [
+    {
+      id: 'fixtures',
+      title: 'Scheduled Fixtures',
+      desc:
+        scheduledCount === 0
+          ? 'Assign dates first to export'
+          : `${scheduledCount} scheduled match${scheduledCount === 1 ? '' : 'es'} pool-wise`,
+      buttonLabel: `Fixtures PNG (${scheduledCount})`,
+      icon: ImageIcon,
+      onClick: () =>
+        runExport(
+          'fixtures',
+          () => downloadFixturesImage(matches),
+          'Scheduled fixtures PNG downloaded'
+        ),
+    },
+    {
+      id: 'standings',
+      title: 'Current Points Table',
+      desc: 'All 4 pools (MP, W, D, L, GF, GA, GD, PTS)',
+      buttonLabel: 'Points Table PNG',
+      icon: Table2,
+      onClick: () =>
+        runExport(
+          'standings',
+          () => downloadPointsTableImage(standings),
+          'Points table PNG downloaded'
+        ),
+    },
+    {
+      id: 'leaders',
+      title: 'Tournament Leaders',
+      desc: 'Top Scorer, Most Wins & Clean Sheets (3-in-1)',
+      buttonLabel: 'Leaders PNG',
+      icon: Trophy,
+      onClick: () =>
+        runExport(
+          'leaders',
+          () => downloadLeadersImage(statistics),
+          'Tournament leaders PNG downloaded'
+        ),
+    },
+  ];
+
+  return (
+    <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3.5">
+        <div>
+          <h2 className="font-display text-base font-bold uppercase tracking-wider text-zinc-950">
+            Broadcast Graphics Export
+          </h2>
+          <p className="text-[11px] text-zinc-500">
+            Admin-only high-resolution PNG downloads ready to share
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isBusy = exportingType === item.id;
+          return (
+            <div
+              key={item.id}
+              className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5"
+            >
+              <div className="flex items-start gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-white">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wide text-zinc-950">
+                    {item.title}
+                  </p>
+                  <p className="text-[11px] text-zinc-500 leading-snug">{item.desc}</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={item.onClick}
+                disabled={Boolean(exportingType)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                {isBusy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Download className="h-3.5 w-3.5" />
+                )}
+                <span>{isBusy ? 'Generating...' : item.buttonLabel}</span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -194,30 +194,28 @@ export default function Home() {
                 tab.id === 'today'
                   ? bucketedMatches.today.length
                   : tab.id === 'tomorrow'
-                  ? bucketedMatches.tomorrow.length
-                  : tab.id === 'upcoming'
-                  ? bucketedMatches.upcoming.length
-                  : tab.id === 'finished'
-                  ? bucketedMatches.finished.length
-                  : null;
+                    ? bucketedMatches.tomorrow.length
+                    : tab.id === 'upcoming'
+                      ? bucketedMatches.upcoming.length
+                      : tab.id === 'finished'
+                        ? bucketedMatches.finished.length
+                        : null;
               const isActive = matchTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setMatchTab(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                    isActive
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${isActive
                       ? 'bg-zinc-950 text-white'
                       : 'bg-white text-zinc-600 border border-zinc-200 hover:border-zinc-400 hover:text-zinc-950'
-                  }`}
+                    }`}
                 >
                   <span>{tab.label}</span>
                   {count !== null && (
                     <span
-                      className={`font-mono-num rounded-full px-1.5 py-0.5 text-[10px] ${
-                        isActive ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-100 text-zinc-600'
-                      }`}
+                      className={`font-mono-num rounded-full px-1.5 py-0.5 text-[10px] ${isActive ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-100 text-zinc-600'
+                        }`}
                     >
                       {count}
                     </span>
@@ -474,19 +472,17 @@ export default function Home() {
 function HeaderStat({ label, value, sub, accent = false }) {
   return (
     <div
-      className={`rounded-xl border px-4 py-3 ${
-        accent
+      className={`rounded-xl border px-4 py-3 ${accent
           ? 'border-emerald-500/30 bg-emerald-500/10'
           : 'border-zinc-800 bg-zinc-900/90'
-      }`}
+        }`}
     >
       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
         {label}
       </p>
       <p
-        className={`mt-1 font-mono-num text-xl font-extrabold ${
-          accent ? 'text-emerald-400' : 'text-white'
-        }`}
+        className={`mt-1 font-mono-num text-xl font-extrabold ${accent ? 'text-emerald-400' : 'text-white'
+          }`}
       >
         {value}
       </p>

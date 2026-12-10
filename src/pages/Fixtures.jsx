@@ -87,11 +87,10 @@ export default function Fixtures() {
                 key={f.id}
                 type="button"
                 onClick={() => setPoolFilter(f.id)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                  active
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${active
                     ? 'bg-zinc-950 text-white'
                     : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-950'
-                }`}
+                  }`}
               >
                 {f.label}
               </button>
@@ -109,11 +108,10 @@ export default function Fixtures() {
                   key={String(lf.id)}
                   type="button"
                   onClick={() => setLegFilter(lf.id)}
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    active
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${active
                       ? 'bg-zinc-950 text-white'
                       : 'text-zinc-600 hover:text-zinc-950'
-                  }`}
+                    }`}
                 >
                   {lf.label}
                 </button>
@@ -130,11 +128,10 @@ export default function Fixtures() {
                   key={sf.id}
                   type="button"
                   onClick={() => setStatusFilter(sf.id)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    active
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${active
                       ? 'bg-zinc-950 text-white'
                       : 'text-zinc-600 hover:text-zinc-950'
-                  }`}
+                    }`}
                 >
                   {sf.label}
                 </button>
